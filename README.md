@@ -6,6 +6,8 @@
 
 A program that draws one image summing up the world's news of Friday 27 November 2026: 40 dated stories across 10 regions — the EU budget summit collapse, Iran's denial over the Kuwait drone attack, New Zealand's hung parliament, London's Tube strike and the AFP cyberattack — as a newspaper front page with 13 drawn scenes, a UTC timeline, a story-locator map and a date check.
 
+Layout reworked 27 Nov 2026: clearer sections — framed medium cards, bigger scenes, gapped region bar, no per-card source lines. Same 40 stories and data as the submitted entry (commit `1cc98cf8`); this rework only changes the layout.
+
 ## Run it
 
 ```sh

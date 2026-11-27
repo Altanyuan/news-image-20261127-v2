@@ -1,4 +1,6 @@
-// news-image-20261127-v2: Friday 27 November 2026 world news, one image.
+// news-image-20261127-v3: Friday 27 November 2026 world news, one image.
+// v3 reworks the v2 layout only (clearer sections, framed medium cards,
+// bigger scenes, no per-card source lines); all 40 stories and data unchanged.
 // A newspaper front page: masthead, big-numbers strip, region bar, 3 big
 // illustrated stories, 10 medium illustrated stories, 27 one-line briefs,
 // a story-locator map, a UTC timeline, a DATE CHECK strip and a source
@@ -574,38 +576,39 @@ function drawMap(x, y) {
 // ---- layout ----
 const MX = 16; // left margin
 function drawTopStrip() {
-  rect(0, 0, W, 20, NAVY);
-  drawText(16, 3, 'THE WORLD IN ONE DAY', 2, WHITE);
+  rect(0, 0, W, 18, NAVY);
+  drawText(16, 2, 'THE WORLD IN ONE DAY', 2, WHITE);
   const r = '40 STORIES · 10 REGIONS · EVERY ONE DATED 27 NOV 2026';
-  drawText(W - 16 - textW(r, 2), 3, r, 2, GOLD2);
+  drawText(W - 16 - textW(r, 2), 2, r, 2, GOLD2);
 }
 function drawMasthead() {
   const s = 'FRIDAY 27 NOVEMBER 2026';
-  drawTextC(0, 28, W, s, 5, INK);
-  hline(16, 70, 992, RULE);
+  drawTextC(0, 24, W, s, 5, INK);
+  hline(16, 64, 992, RULE);
 }
 function drawTeasers() {
   const s = 'EU summit ends in disarray · Iran denies drone strike · NZ one seat short';
-  drawTextC(0, 76, W, s, 2, RED);
+  drawTextC(0, 70, W, s, 2, RED);
 }
 function drawNumbers() {
-  const y = 92, h = 49;
+  const y = 86, h = 46;
   rect(0, y, W, h, NAVY);
   const cw = 992 / 6;
   for (let i = 0; i < NUMBERS.length; i++) {
     const cx = 16 + i * cw;
     if (i > 0) vline(Math.round(cx), y + 6, h - 12, NAVY2);
-    drawTextC(Math.round(cx), y + 5, Math.round(cw), NUMBERS[i].v, 4, GOLD2);
-    drawTextC(Math.round(cx), y + 33, Math.round(cw), NUMBERS[i].l, 2, WHITE);
+    drawTextC(Math.round(cx), y + 4, Math.round(cw), NUMBERS[i].v, 4, GOLD2);
+    drawTextC(Math.round(cx), y + 32, Math.round(cw), NUMBERS[i].l, 2, WHITE);
   }
 }
 function drawRegions() {
-  const y = 141, rh = 16, sw = 992 / 5;
+  const y = 136, rh = 15, sw = 992 / 5;
   for (let r = 0; r < 2; r++) {
     for (let k = 0; k < 5; k++) {
       const [name, cnt, col] = REGIONS[r * 5 + k];
-      const x = 16 + Math.round(k * sw);
-      const w = k === 4 ? 16 + 992 - x : Math.round((k + 1) * sw) - Math.round(k * sw);
+      const x0 = 16 + Math.round(k * sw);
+      const x1 = k === 4 ? 16 + 992 : 16 + Math.round((k + 1) * sw);
+      const x = x0 + 2, w = x1 - x0 - 4;
       rect(x, y + r * rh, w, rh, col);
       drawTextC(x, y + r * rh + 1, w, name + ' ' + cnt, 2, WHITE);
     }
@@ -613,57 +616,57 @@ function drawRegions() {
 }
 function drawBig(s, x, y) {
   const w = 325;
-  scene(s.n, x, y, w, 70);
+  scene(s.n, x, y, w, 76);
   badge(x + 4, y + 4, s.n);
   const tw = tag(x + w - 4 - (textW(s.tag, 2) + 10), y + 4, s.tag);
   void tw;
-  drawText(x, y + 74, s.place, 2, RED);
-  drawText(x, y + 90, s.head[0], 3, INK);
-  drawText(x, y + 113, s.head[1], 3, INK);
+  drawText(x, y + 82, s.place, 2, RED);
+  drawText(x, y + 98, s.head[0], 3, INK);
+  drawText(x, y + 121, s.head[1], 3, INK);
   const body = wrap(s.body, w, 2);
-  body.forEach((ln, i) => drawText(x, y + 136 + i * 15, ln, 2, BLACK));
-  drawText(x, y + 167, s.src, 2, GREY);
+  body.forEach((ln, i) => drawText(x, y + 146 + i * 15, ln, 2, BLACK));
 }
 function drawMed(s, x, y) {
   const w = 196;
-  scene(s.n, x, y, w, 38);
-  badge(x + 3, y + 3, s.n);
-  drawText(x, y + 40, s.place, 2, RED);
+  rect(x, y, w, 132, CREAM2);
+  scene(s.n, x, y, w, 48);
+  box(x, y, w, 132, RULE);
+  badge(x + 4, y + 4, s.n);
+  drawText(x, y + 52, s.place, 2, RED);
   const tw = textW(s.tag, 2) + 10;
-  tag(x + w - tw, y + 39, s.tag);
-  drawText(x, y + 58, s.head[0], 2, INK);
-  drawText(x, y + 74, s.head[1], 2, INK);
-  drawText(x, y + 90, s.body[0], 2, BLACK);
-  drawText(x, y + 105, s.body[1], 2, BLACK);
-  drawText(x, y + 120, s.src, 2, GREY);
+  tag(x + w - tw, y + 51, s.tag);
+  drawText(x, y + 68, s.head[0], 2, INK);
+  drawText(x, y + 84, s.head[1], 2, INK);
+  drawText(x, y + 100, s.body[0], 2, BLACK);
+  drawText(x, y + 115, s.body[1], 2, BLACK);
 }
 function drawBriefs() {
-  drawText(16, 643, 'ALSO ON FRIDAY 27 NOVEMBER', 2, INK);
+  drawText(16, 645, 'ALSO ON FRIDAY 27 NOVEMBER', 2, INK);
   const r = '27 MORE DISPATCHES';
-  drawText(W - 16 - textW(r, 2), 643, r, 2, RED);
-  hline(16, 659, 992, INK);
+  drawText(W - 16 - textW(r, 2), 645, r, 2, RED);
+  hline(16, 661, 992, INK);
   for (let i = 0; i < BRIEFS.length; i++) {
     const n = 14 + i;
     const col = i < 14 ? 0 : 1;
     const row = col === 0 ? i : i - 14;
-    const x = col === 0 ? 24 : 516;
-    const y = 663 + row * 15;
+    const x = col === 0 ? 24 : 528;
+    const y = 667 + row * 15;
     const num = String(n) + ' ';
     drawText(x, y, num, 2, RED);
     drawText(x + textW(num, 2), y, BRIEFS[i], 2, BLACK);
   }
 }
 function drawBottom() {
-  const y = 877;
+  const y = 884;
   drawText(16, y, 'WHERE IT HAPPENED', 2, INK);
   drawMap(16, y + 18);
-  drawText(324, y, 'THE DAY IN UTC', 2, INK);
+  drawText(340, y, 'THE DAY IN UTC', 2, INK);
   TIMELINE.slice(0, 5).forEach(([t, txt], i) => {
     const yy = y + 18 + i * 14;
-    drawText(324, yy, t, 2, RED);
-    drawText(324 + textW(t + ' ', 2), yy, txt, 2, BLACK);
+    drawText(340, yy, t, 2, RED);
+    drawText(340 + textW(t + ' ', 2), yy, txt, 2, BLACK);
   });
-  drawText(632, y, 'HOW SURE', 2, INK);
+  drawText(660, y, 'HOW SURE', 2, INK);
   const legend = [
     'OFFICIAL — on the record',
     'CONFIRMED — 2+ wires',
@@ -671,14 +674,14 @@ function drawBottom() {
     "CLAIM — one side's account",
     'Pictures drawn in code',
   ];
-  legend.forEach((ln, i) => drawText(632, y + 18 + i * 14, ln, 2, BLACK));
+  legend.forEach((ln, i) => drawText(660, y + 18 + i * 14, ln, 2, BLACK));
 }
 function drawDateCheck() {
-  drawText(16, 969, 'DATE CHECK — 26 NOV: Kim Jong Un tour · FIFA cyberattack · Argentina vote', 2, RED);
-  drawText(16, 983, 'LEFT OUT — 25 NOV: Cairo tanker crash · Hormuz mine claims · Shenzhou-24 docks', 2, INK);
+  drawText(16, 978, 'DATE CHECK — 26 NOV: Kim Jong Un tour · FIFA cyberattack · Argentina vote', 2, RED);
+  drawText(16, 992, 'LEFT OUT — 25 NOV: Cairo tanker crash · Hormuz mine claims · Shenzhou-24 docks', 2, INK);
 }
 function drawFooter() {
-  drawTextC(0, 999, W, 'AP · REUTERS · AFP · EURONEWS · FOX · CBS · AL JAZEERA · ARAB NEWS', 2, GREY);
+  drawTextC(0, 1008, W, 'AP · REUTERS · AFP · EURONEWS · FOX · CBS · AL JAZEERA · ARAB NEWS', 2, GREY);
 }
 
 function drawPage() {
@@ -688,11 +691,11 @@ function drawPage() {
   drawTeasers();
   drawNumbers();
   drawRegions();
-  const bigY = 173;
+  const bigY = 172;
   drawBig(BIG[0], 16, bigY);
   drawBig(BIG[1], 349, bigY);
   drawBig(BIG[2], 682, bigY);
-  const medY1 = 365, medY2 = 506;
+  const medY1 = 361, medY2 = 501;
   for (let i = 0; i < 5; i++) drawMed(MED[i], 16 + i * 202, medY1);
   for (let i = 0; i < 5; i++) drawMed(MED[5 + i], 16 + i * 202, medY2);
   drawBriefs();
