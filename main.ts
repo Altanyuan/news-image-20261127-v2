@@ -1,6 +1,12 @@
 // news-image-20261127-v3: Friday 27 November 2026 world news, one image.
 // v3 reworks the v2 layout only (clearer sections, framed medium cards,
 // bigger scenes, no per-card source lines); all 40 stories and data unchanged.
+// Font pass 27 Nov 2026: faux-bold display faces (masthead, big/medium
+// headlines, big numbers, section titles), tighter body tracking in the
+// medium cards (adv 11 vs 12) so no body line overruns its 196px card,
+// values lifted 2px in the numbers strip so labels no longer touch them,
+// briefs tightened to adv 11 so the longest lines stay inside the margin.
+// No story text, counts, layout grid or colours changed.
 // A newspaper front page: masthead, big-numbers strip, region bar, 3 big
 // illustrated stories, 10 medium illustrated stories, 27 one-line briefs,
 // a story-locator map, a UTC timeline, a DATE CHECK strip and a source
@@ -199,44 +205,56 @@ const FALLBACK = FONT['?'];
 
 // ---- text ----
 function glyph(ch) { return FONT[ch] || FALLBACK; }
-function textW(s, sc) { return s.length * 6 * sc - sc; }
-function drawText(x, y, s, sc, c) {
+// Text options: adv = advance per glyph in px (default 6*sc, i.e. 1*sc
+// tracking); bold = faux-bold, redraws each glyph 1px to the right
+// (sc >= 2 only, so the 1px stroke stays inside the tracking gap).
+function textW(s, sc, o) {
+  if (!s.length) return 0;
+  const adv = (o && o.adv) || 6 * sc;
+  return (s.length - 1) * adv + 5 * sc + (o && o.bold && sc >= 2 ? 1 : 0);
+}
+function drawText(x, y, s, sc, c, o) {
+  const adv = (o && o.adv) || 6 * sc;
+  const bold = !!(o && o.bold && sc >= 2);
   let cx = x;
   for (const ch of s) {
     const g = glyph(ch);
     for (let r = 0; r < 7; r++) {
       for (let col = 0; col < 5; col++) {
-        if (g[r][col] === '1') rect(cx + col * sc, y + r * sc, sc, sc, c);
+        if (g[r][col] === '1') {
+          rect(cx + col * sc, y + r * sc, sc, sc, c);
+          if (bold) rect(cx + col * sc + 1, y + r * sc, sc, sc, c);
+        }
       }
     }
-    cx += 6 * sc;
+    cx += adv;
   }
   return cx;
 }
-function drawTextC(x, y, w, s, sc, c) {
-  drawText(x + Math.floor((w - textW(s, sc)) / 2), y, s, sc, c);
+function drawTextC(x, y, w, s, sc, c, o) {
+  drawText(x + Math.floor((w - textW(s, sc, o)) / 2), y, s, sc, c, o);
 }
 // Greedy word wrap into lines no wider than maxW (at scale sc).
-function wrap(s, maxW, sc) {
+function wrap(s, maxW, sc, o) {
   const words = s.split(' ');
   const lines = [];
   let cur = '';
   for (const w of words) {
     const test = cur ? cur + ' ' + w : w;
-    if (textW(test, sc) <= maxW || !cur) cur = test;
+    if (textW(test, sc, o) <= maxW || !cur) cur = test;
     else { lines.push(cur); cur = w; }
   }
   if (cur) lines.push(cur);
   return lines;
 }
 // Wrap that may split a single long word across lines.
-function wrapHard(s, maxW, sc) {
+function wrapHard(s, maxW, sc, o) {
   const out = [];
-  for (const line of wrap(s, maxW, sc)) {
-    if (textW(line, sc) <= maxW) { out.push(line); continue; }
+  for (const line of wrap(s, maxW, sc, o)) {
+    if (textW(line, sc, o) <= maxW) { out.push(line); continue; }
     let cur = '';
     for (const ch of line) {
-      if (textW(cur + ch, sc) > maxW && cur) { out.push(cur); cur = ch; }
+      if (textW(cur + ch, sc, o) > maxW && cur) { out.push(cur); cur = ch; }
       else cur += ch;
     }
     if (cur) out.push(cur);
@@ -583,7 +601,7 @@ function drawTopStrip() {
 }
 function drawMasthead() {
   const s = 'FRIDAY 27 NOVEMBER 2026';
-  drawTextC(0, 24, W, s, 5, INK);
+  drawTextC(0, 24, W, s, 5, INK, { bold: true });
   hline(16, 64, 992, RULE);
 }
 function drawTeasers() {
@@ -597,7 +615,7 @@ function drawNumbers() {
   for (let i = 0; i < NUMBERS.length; i++) {
     const cx = 16 + i * cw;
     if (i > 0) vline(Math.round(cx), y + 6, h - 12, NAVY2);
-    drawTextC(Math.round(cx), y + 4, Math.round(cw), NUMBERS[i].v, 4, GOLD2);
+    drawTextC(Math.round(cx), y + 2, Math.round(cw), NUMBERS[i].v, 4, GOLD2, { bold: true });
     drawTextC(Math.round(cx), y + 32, Math.round(cw), NUMBERS[i].l, 2, WHITE);
   }
 }
@@ -621,10 +639,10 @@ function drawBig(s, x, y) {
   const tw = tag(x + w - 4 - (textW(s.tag, 2) + 10), y + 4, s.tag);
   void tw;
   drawText(x, y + 82, s.place, 2, RED);
-  drawText(x, y + 98, s.head[0], 3, INK);
-  drawText(x, y + 121, s.head[1], 3, INK);
+  drawText(x, y + 98, s.head[0], 3, INK, { bold: true });
+  drawText(x, y + 121, s.head[1], 3, INK, { bold: true });
   const body = wrap(s.body, w, 2);
-  body.forEach((ln, i) => drawText(x, y + 146 + i * 15, ln, 2, BLACK));
+  body.forEach((ln, i) => drawText(x, y + 146 + i * 16, ln, 2, BLACK));
 }
 function drawMed(s, x, y) {
   const w = 196;
@@ -635,15 +653,15 @@ function drawMed(s, x, y) {
   drawText(x, y + 52, s.place, 2, RED);
   const tw = textW(s.tag, 2) + 10;
   tag(x + w - tw, y + 51, s.tag);
-  drawText(x, y + 68, s.head[0], 2, INK);
-  drawText(x, y + 84, s.head[1], 2, INK);
-  drawText(x, y + 100, s.body[0], 2, BLACK);
-  drawText(x, y + 115, s.body[1], 2, BLACK);
+  drawText(x, y + 68, s.head[0], 2, INK, { bold: true, adv: 11 });
+  drawText(x, y + 84, s.head[1], 2, INK, { bold: true, adv: 11 });
+  drawText(x, y + 100, s.body[0], 2, BLACK, { adv: 11 });
+  drawText(x, y + 115, s.body[1], 2, BLACK, { adv: 11 });
 }
 function drawBriefs() {
-  drawText(16, 645, 'ALSO ON FRIDAY 27 NOVEMBER', 2, INK);
+  drawText(16, 645, 'ALSO ON FRIDAY 27 NOVEMBER', 2, INK, { bold: true });
   const r = '27 MORE DISPATCHES';
-  drawText(W - 16 - textW(r, 2), 645, r, 2, RED);
+  drawText(W - 16 - textW(r, 2, { bold: true }), 645, r, 2, RED, { bold: true });
   hline(16, 661, 992, INK);
   for (let i = 0; i < BRIEFS.length; i++) {
     const n = 14 + i;
@@ -652,21 +670,21 @@ function drawBriefs() {
     const x = col === 0 ? 24 : 528;
     const y = 667 + row * 15;
     const num = String(n) + ' ';
-    drawText(x, y, num, 2, RED);
-    drawText(x + textW(num, 2), y, BRIEFS[i], 2, BLACK);
+    drawText(x, y, num, 2, RED, { adv: 11 });
+    drawText(x + textW(num, 2, { adv: 11 }), y, BRIEFS[i], 2, BLACK, { adv: 11 });
   }
 }
 function drawBottom() {
   const y = 884;
-  drawText(16, y, 'WHERE IT HAPPENED', 2, INK);
+  drawText(16, y, 'WHERE IT HAPPENED', 2, INK, { bold: true });
   drawMap(16, y + 18);
-  drawText(340, y, 'THE DAY IN UTC', 2, INK);
+  drawText(340, y, 'THE DAY IN UTC', 2, INK, { bold: true });
   TIMELINE.slice(0, 5).forEach(([t, txt], i) => {
     const yy = y + 18 + i * 14;
     drawText(340, yy, t, 2, RED);
     drawText(340 + textW(t + ' ', 2), yy, txt, 2, BLACK);
   });
-  drawText(660, y, 'HOW SURE', 2, INK);
+  drawText(660, y, 'HOW SURE', 2, INK, { bold: true });
   const legend = [
     'OFFICIAL — on the record',
     'CONFIRMED — 2+ wires',
@@ -677,7 +695,7 @@ function drawBottom() {
   legend.forEach((ln, i) => drawText(660, y + 18 + i * 14, ln, 2, BLACK));
 }
 function drawDateCheck() {
-  drawText(16, 978, 'DATE CHECK — 26 NOV: Kim Jong Un tour · FIFA cyberattack · Argentina vote', 2, RED);
+  drawText(16, 978, 'DATE CHECK — 26 NOV: Kim Jong Un tour · FIFA cyberattack · Argentina vote', 2, RED, { bold: true });
   drawText(16, 992, 'LEFT OUT — 25 NOV: Cairo tanker crash · Hormuz mine claims · Shenzhou-24 docks', 2, INK);
 }
 function drawFooter() {
