@@ -655,8 +655,9 @@ function drawMed(s, x, y) {
   tag(x + w - tw, y + 51, s.tag);
   drawText(x, y + 68, s.head[0], 2, INK, { bold: true, adv: 11 });
   drawText(x, y + 84, s.head[1], 2, INK, { bold: true, adv: 11 });
-  drawText(x, y + 100, s.body[0], 2, BLACK, { adv: 11 });
-  drawText(x, y + 115, s.body[1], 2, BLACK, { adv: 11 });
+  const bodyAdv = s.n === 10 ? 10 : 11;
+  drawText(x, y + 100, s.body[0], 2, BLACK, { adv: bodyAdv });
+  drawText(x, y + 115, s.body[1], 2, BLACK, { adv: bodyAdv });
 }
 function drawBriefs() {
   drawText(16, 645, 'ALSO ON FRIDAY 27 NOVEMBER', 2, INK, { bold: true });
@@ -670,8 +671,9 @@ function drawBriefs() {
     const x = col === 0 ? 24 : 528;
     const y = 667 + row * 15;
     const num = String(n) + ' ';
-    drawText(x, y, num, 2, RED, { adv: 11 });
-    drawText(x + textW(num, 2, { adv: 11 }), y, BRIEFS[i], 2, BLACK, { adv: 11 });
+    const adv = col === 0 ? 11 : 10;
+    drawText(x, y, num, 2, RED, { adv });
+    drawText(x + textW(num, 2, { adv }), y, BRIEFS[i], 2, BLACK, { adv });
   }
 }
 function drawBottom() {
